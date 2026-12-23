@@ -2,7 +2,7 @@ services:
   - type: web
     name: nervus-backend
     runtime: node
-    plan: free
+    plan: starter
     buildCommand: pnpm install && pnpm run build
     startCommand: node dist/main
     envVars:
@@ -10,7 +10,29 @@ services:
         value: production
       - key: PORT
         value: 4000
+      - key: DATABASE_SSL
+        value: "true"
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
+        sync: false
+      - key: NERVUS_ENCRYPTION_KEY
+        sync: false
+      - key: PROVEEDOR_SISTEMAS
+        sync: false
+      - key: NERVUS_ADMIN_USER
+        sync: false
+      - key: NERVUS_ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
         sync: false

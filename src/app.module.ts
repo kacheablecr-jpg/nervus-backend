@@ -1,35 +1,39 @@
-import { Module } from '@nestjs/common'
-import { ConfigModule, ConfigService } from '@nestjs/config'
-import { TypeOrmModule } from '@nestjs/typeorm'
-import { ThrottlerModule } from '@nestjs/throttler'
-import { AuthModule } from './modules/auth/auth.module'
-import { ClientsModule } from './modules/clients/clients.module'
-import { InvoicesModule } from './modules/invoices/invoices.module'
-import { HaciendaModule } from './modules/hacienda/hacienda.module'
-import { NervusUser } from './modules/auth/entities/user.entity'
-import { NervusClient } from './modules/clients/entities/nervus-client.entity'
-import { EmittedDoc } from './modules/invoices/entities/emitted-doc.entity'
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { CoreModule } from './core.module';
+import { NERVUS_ENV } from './config/env';
+import type { NervusEnv } from './config/env';
+import { AuthModule } from './auth/auth.module';
+import { EmisoresModule } from './emisores/emisores.module';
+import { DocumentosModule } from './documentos/documentos.module';
+import { Usuario } from './entities/usuario.entity';
+import { Emisor } from './entities/emisor.entity';
+import { ApiKey } from './entities/api-key.entity';
+import { Receptor } from './entities/receptor.entity';
+import { Documento } from './entities/documento.entity';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
+    CoreModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (config: ConfigService) => ({
+      useFactory: (env: NervusEnv) => ({
         type: 'postgres',
-        url: config.get<string>('DATABASE_URL'),
-        ssl: { rejectUnauthorized: false },
-        entities: [NervusUser, NervusClient, EmittedDoc],
+        url: env.databaseUrl,
+        ssl: env.databaseSsl ? { rejectUnauthorized: false } : false,
+        entities: [Usuario, Emisor, ApiKey, Receptor, Documento],
         synchronize: false,
-        logging: config.get('NODE_ENV') !== 'production',
+        logging: ['error'],
+        extra: { max: 10 },
       }),
-      inject: [ConfigService],
+      inject: [NERVUS_ENV],
     }),
     AuthModule,
-    ClientsModule,
-    InvoicesModule,
-    HaciendaModule,
+    EmisoresModule,
+    DocumentosModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
