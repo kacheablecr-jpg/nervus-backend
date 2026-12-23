@@ -14,6 +14,7 @@ import type { Rol } from '../entities/usuario.entity';
 export interface UsuarioSesion {
   id: number;
   username: string;
+  nombre: string;
   role: Rol;
   emisorId: number | null;
 }

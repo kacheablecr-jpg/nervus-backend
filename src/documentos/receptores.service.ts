@@ -69,7 +69,7 @@ export class ReceptoresService {
       .skip((Math.max(pagina, 1) - 1) * tam)
       .take(tam)
       .getManyAndCount();
-    return { data, total };
+    return { data, total, pagina: Math.max(pagina, 1), porPagina: tam };
   }
 
   crear(emisorId: number, dto: GuardarReceptorDto) {
